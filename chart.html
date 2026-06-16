@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script>
+    // 你的 Firebase 設定
+    const firebaseConfig = { databaseURL: "https://fish-tank-cf9f1-default-rtdb.firebaseio.com" };
+    firebase.initializeApp(firebaseConfig);
+    
+    google.charts.load('current', {'packages':['corechart']});
+    
+    function drawChart() {
+      firebase.database().ref('/History').limitToLast(20).on('value', (snapshot) => {
+        let dataArray = [['Time', 'Temp']];
+        snapshot.forEach((child) => {
+          dataArray.push([child.key.slice(-4), child.val().temp]);
+        });
+        var data = google.visualization.arrayToDataTable(dataArray);
+        var chart = new google.visualization.LineChart(document.getElementById('chart_div'));
+        chart.draw(data, {title: '水溫趨勢', curveType: 'function', legend: { position: 'bottom' }});
+      });
+    }
+    google.charts.setOnLoadCallback(drawChart);
+  </script>
+</head>
+<body>
+  <div id="chart_div" style="width: 100%; height: 300px;"></div>
+</body>
+</html>
